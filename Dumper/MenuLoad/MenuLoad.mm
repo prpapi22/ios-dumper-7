@@ -90,8 +90,8 @@ bool bIsMenuOpened = false;
 {
     [super load];
 
-    // Load the menu 3 seconds after application launch, you can adjust this
-    CallAfterSeconds(3)
+    // Load the menu 30 seconds after application launch, you can adjust this
+    CallAfterSeconds(30)
     {
         GExtraInfo = [MenuLoad new];
         [GExtraInfo InitializeGestureRecognizers];
