@@ -1,0 +1,14 @@
+name: Build Dumper
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -project Dumper.xcodeproj -scheme Dumper -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build CONFIGURATION_BUILD_DIR=$PWD/build/Release-iphoneos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dumper-dylib
+          path: build/Release-iphoneos/*.dylib
