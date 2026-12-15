@@ -1,8 +1,8 @@
-name: Build Dumper
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: macos-latest
+      - name: List project
+        run: xcodebuild -list -project Dumper.xcodeproj
+      - name: Build
+        run: |
+          xcodebuild -project Dumper.xcodeproj -target Dumper -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=$PWD/build/Release-iphoneos build
     steps:
       - uses: actions/checkout@v4
       - name: Build
