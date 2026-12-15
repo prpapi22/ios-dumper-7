@@ -1,0 +1,14 @@
+      - name: List project
+        run: xcodebuild -list -project Dumper.xcodeproj
+      - name: Build
+        run: |
+          xcodebuild -project Dumper.xcodeproj -target Dumper -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=$PWD/build/Release-iphoneos build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -project Dumper.xcodeproj -scheme Dumper -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build CONFIGURATION_BUILD_DIR=$PWD/build/Release-iphoneos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dumper-dylib
+          path: build/Release-iphoneos/*.dylib
