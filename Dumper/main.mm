@@ -22,7 +22,7 @@ using namespace std::chrono_literals;
 
 void StartDump()
 {
-    std::this_thread::sleep_for(2s);
+    std::this_thread::sleep_for(30s);
     
     Settings::Config::DelayDumperStart();
     
