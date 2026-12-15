@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <fstream>
 #include <format>
@@ -743,3 +742,26 @@ void AllFieldIterator::IterateToNextStructWithMembers()
         Fields = GetCurrentStruct().GetProperties();
     }
 }
+
+
+/*
+* Explicit instantiations. These force the compiler to emit standalone copies of GetByIndex<T>
+* even in optimized (Release / -Os) builds, where the calls above get inlined and the
+* standalone copies are discarded, leaving other .cpp files with unresolved symbols at link time.
+*/
+template UEObject         ObjectArray::GetByIndex<UEObject>(int32);
+template UEField          ObjectArray::GetByIndex<UEField>(int32);
+template UEEnum           ObjectArray::GetByIndex<UEEnum>(int32);
+template UEStruct         ObjectArray::GetByIndex<UEStruct>(int32);
+template UEClass          ObjectArray::GetByIndex<UEClass>(int32);
+template UEFunction       ObjectArray::GetByIndex<UEFunction>(int32);
+template UEProperty       ObjectArray::GetByIndex<UEProperty>(int32);
+template UEByteProperty   ObjectArray::GetByIndex<UEByteProperty>(int32);
+template UEBoolProperty   ObjectArray::GetByIndex<UEBoolProperty>(int32);
+template UEObjectProperty ObjectArray::GetByIndex<UEObjectProperty>(int32);
+template UEClassProperty  ObjectArray::GetByIndex<UEClassProperty>(int32);
+template UEStructProperty ObjectArray::GetByIndex<UEStructProperty>(int32);
+template UEArrayProperty  ObjectArray::GetByIndex<UEArrayProperty>(int32);
+template UEMapProperty    ObjectArray::GetByIndex<UEMapProperty>(int32);
+template UESetProperty    ObjectArray::GetByIndex<UESetProperty>(int32);
+template UEEnumProperty   ObjectArray::GetByIndex<UEEnumProperty>(int32);
