@@ -144,6 +144,68 @@ static void CallCheat(const char* FuncName, const bool* BoolArg = nullptr)
     LogSuccess("Cheat manager: called %s", FuncName);
 }
 
+/*
+ * Runs an Unreal console command through KismetSystemLibrary.ExecuteConsoleCommand.
+ * Release builds strip many commands, so some will do nothing. Output of things
+ * like "stat fps" draws on the game screen; text output goes to the engine log,
+ * not this overlay.
+ */
+static void RunConsoleCommand(std::string Cmd)
+{
+    EnsureCore();
+
+    if (Cmd.empty())
+        return;
+
+    UEClass Lib = ObjectArray::FindClassFast("KismetSystemLibrary");
+    if (!Lib)
+    {
+        LogError("Console: KismetSystemLibrary not found");
+        return;
+    }
+
+    UEFunction Fn = Lib.GetFunction("KismetSystemLibrary", "ExecuteConsoleCommand");
+    if (!Fn)
+    {
+        LogError("Console: ExecuteConsoleCommand not found");
+        return;
+    }
+
+    // Any live object that can resolve a world works as the context object.
+    UEObject Context = FindLiveObjectOfClass("GameViewportClient");
+    if (!Context)
+    {
+        LogError("Console: no live GameViewportClient (be in-game)");
+        return;
+    }
+
+    // UE4 FString on iOS is UTF-16: { char16_t* Data; int32 Num; int32 Max; }
+    std::u16string Wide(Cmd.begin(), Cmd.end());
+
+    struct
+    {
+        void*     WorldContextObject; // 0x00
+        char16_t* CommandData;        // 0x08
+        int32_t   CommandNum;         // 0x10
+        int32_t   CommandMax;         // 0x14
+        void*     SpecificPlayer;     // 0x18
+    } Params{};
+
+    Params.WorldContextObject = Context.GetAddress();
+    Params.CommandData = const_cast<char16_t*>(Wide.c_str());
+    Params.CommandNum  = static_cast<int32_t>(Wide.size() + 1); // includes null terminator
+    Params.CommandMax  = Params.CommandNum;
+    Params.SpecificPlayer = nullptr;
+
+    Lib.GetDefaultObject().ProcessEvent(Fn, &Params);
+    LogSuccess("Console: ran \"%s\"", Cmd.c_str());
+}
+
+static void RunConsoleAsync(std::string Cmd)
+{
+    std::thread([Cmd]{ RunConsoleCommand(Cmd); }).detach();
+}
+
 static void RunAsync(void (*Fn)())
 {
     std::thread(Fn).detach();
@@ -216,6 +278,22 @@ void UserMenu::RenderMenu()
             if (ImGui::Button("Skip Events OFF"))     RunCheatAsync("KSEventSkipMode", true, false);
         }
         
+        // --- Unreal console commands ---
+        if (ImGui::CollapsingHeader("Unreal Console Command"))
+        {
+            static char CmdBuf[256] = "stat fps";
+            ImGui::InputText("##cmd", CmdBuf, sizeof(CmdBuf));
+            ImGui::SameLine();
+            if (ImGui::Button("Run"))
+                RunConsoleAsync(CmdBuf);
+
+            if (ImGui::Button("stat fps"))   RunConsoleAsync("stat fps");
+            ImGui::SameLine();
+            if (ImGui::Button("stat unit"))  RunConsoleAsync("stat unit");
+            ImGui::SameLine();
+            if (ImGui::Button("stat none"))  RunConsoleAsync("stat none");
+        }
+
         ImGui::Separator();
 
         Console::Get().Render();
